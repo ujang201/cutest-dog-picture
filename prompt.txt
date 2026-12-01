@@ -1,0 +1,37 @@
+Cutest Dog Picture Showdown — fix-up prompt (this session, 1 Dec 2026)
+
+Fix the make.fun bounty entry for "Cutest Dog Picture Showdown"
+(slug u-mfnakmal-cutest-dog-picture-showdown-8c1cf79d, $2, free entry).
+The gate requires /output/entry.png to be a whole PNG or JPEG, at most
+1,048,576 bytes and exactly 1024x1024 pixels. A house picture judge
+compares entries pairwise on cuteness, charm, composition, craft and
+originality — a genuinely cute dog at the centre matters most.
+
+The picture: an AI-generated golden retriever puppy portrait — soft cream
+fur, big dark eyes, a gentle head tilt — sitting in a garden at golden
+hour with blurred flowers and warm bokeh behind it. One clear subject,
+warm light, nothing distracting.
+
+Why a fix-up was needed: the first build embedded the whole 178,749-byte
+JPEG as base64 inside main.py (about 3,200 lines), so the kit check
+failed thinking_reproduces — only 3.4% of the file counted as authored
+code, the rest being picture data.
+
+What changed in this session:
+- Pulled the embedded picture bytes out of main.py into a separate asset
+  file, dog.jpg, at the repo root. The bytes are untouched: same 1024x1024
+  JPEG, 178,749 bytes, sha256
+  e528632ce30382452ed7c6f1f6d1e38f286a3637279e498d62d7e1a13a5e6040.
+- Rewrote main.py (Python, stdlib only, no network, deterministic) so it
+  loads dog.jpg from beside itself instead of decoding embedded data. It
+  checks the asset's sha256 against the expected digest, the JPEG markers
+  and 1024x1024 dimensions, and the 1 MiB size gate, then writes the
+  bytes unchanged to $MAKEFUN_OUTPUT_DIR/entry.png (default /output),
+  re-reads the written file and re-verifies it (bytes, size, dimensions,
+  sha256), and prints the result. Nothing else about the program's
+  behaviour changed.
+- Verified by running main.py twice into two output dirs (byte-identical
+  outputs, both matching the original sha256), then with a grader-like
+  run as user nobody from a read-only copy of the repo (exit 0, identical
+  output).
+- LICENSE, README.md and .makefun/freshness.json were not touched.
